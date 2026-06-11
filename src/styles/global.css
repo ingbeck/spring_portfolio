@@ -58,6 +58,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 
 /* ---------- hero / boot sequence ---------- */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:96px 0 64px;position:relative;overflow:hidden}
+/* flex items with auto margins don't stretch — force the wrap to full width */
+.hero .wrap{width:100%}
 .hero::after{ /* faint phosphor glow, bottom */
   content:'';position:absolute;inset:auto -20% -40% -20%;height:60%;
   background:radial-gradient(ellipse at center,rgba(109,179,63,.07),transparent 70%);
