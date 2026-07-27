@@ -1,43 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useLanguage } from '../i18n/LanguageContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const NODES = [
-  {
-    ann: 'HTTPS · JSON',
-    name: 'Client',
-    text: 'Browser, mobile app, or another service. Contract defined first, in OpenAPI.',
-    edge: true,
-  },
-  {
-    ann: '@RestController',
-    name: 'Web layer',
-    text: 'Validation, auth, versioning. Thin by principle — no business logic lives here.',
-    edge: false,
-  },
-  {
-    ann: '@Service · @Transactional',
-    name: 'Domain layer',
-    text: 'Where the rules live. Pure, unit-tested, framework-agnostic where it counts.',
-    edge: false,
-  },
-  {
-    ann: '@Repository · JPA / jOOQ',
-    name: 'Data layer',
-    text: 'Indexed, profiled queries. Flyway-migrated schemas. No surprise N+1s.',
-    edge: false,
-  },
-  {
-    ann: 'PostgreSQL · Redis · Kafka',
-    name: 'Persistence & events',
-    text: 'The source of truth, the cache in front of it, and the events that fan out.',
-    edge: true,
-  },
-]
-
 export default function Pipeline() {
+  const { t } = useLanguage()
+  const NODES = t.pipeline.nodes
   const flowRef = useRef<HTMLDivElement>(null)
   const pulseRef = useRef<HTMLSpanElement>(null)
 
@@ -95,16 +65,13 @@ export default function Pipeline() {
   return (
     <section id="pipeline">
       <div className="wrap">
-        <p className="sec-label info">RequestLifecycle : tracing one request through my work</p>
-        <h2 className="rv">Every millisecond of a request is a design decision.</h2>
-        <p className="sec-intro rv">
-          This is the path I obsess over. Clean layering isn't ceremony — it's what makes a
-          system testable on Tuesday and debuggable at 3 a.m. on Saturday.
-        </p>
+        <p className="sec-label info">{t.pipeline.secLabel}</p>
+        <h2 className="rv">{t.pipeline.h2}</h2>
+        <p className="sec-intro rv">{t.pipeline.intro}</p>
 
         <div className="pipeline" ref={flowRef}>
           {NODES.map((node, i) => (
-            <span style={{ display: 'contents' }} key={node.name}>
+            <span style={{ display: 'contents' }} key={node.id}>
               {i > 0 && <div className="pl-link" aria-hidden="true" />}
               <div className="pl-node rv" data-kind={node.edge ? 'edge' : undefined}>
                 <span className="ann">{node.ann}</span>
@@ -120,13 +87,13 @@ export default function Pipeline() {
 
         <div className="pl-meta rv">
           <span>
-            typical p99 <b>&lt; 50 ms</b>
+            {t.pipeline.metaP99.prefix} <b>{t.pipeline.metaP99.value}</b>
           </span>
           <span>
-            test coverage on domain code <b>&gt; 90%</b>
+            {t.pipeline.metaCoverage.prefix} <b>{t.pipeline.metaCoverage.value}</b>
           </span>
           <span>
-            every hop <b>traced &amp; metered</b>
+            {t.pipeline.metaHop.prefix} <b>{t.pipeline.metaHop.value}</b>
           </span>
         </div>
       </div>

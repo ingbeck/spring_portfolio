@@ -1,55 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { useLanguage } from '../i18n/LanguageContext'
+import type { Lang, LogLine } from '../i18n/translations'
 
 const prefersReduced =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-type LogLine =
-  | { kind: 'plain' | 'banner'; text: string }
-  | { kind: 'log'; ts: string; level: 'INFO' | 'WARN'; logger: string; msg: string }
-
-const LINES: LogLine[] = [
-  { kind: 'plain', text: '$ java -jar lukas-brandt.jar' },
-  { kind: 'plain', text: '' },
-  { kind: 'banner', text: '  .   ____          _            __ _ _' },
-  { kind: 'banner', text: ' /\\\\ / ___\'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\' },
-  { kind: 'banner', text: '( ( )\\___ | \'_ | \'_| | \'_ \\/ _` | \\ \\ \\ \\' },
-  { kind: 'banner', text: ' \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )' },
-  { kind: 'banner', text: '  \'  |____| .__|_| |_|_| |_\\__, | / / / /' },
-  { kind: 'banner', text: ' =========|_|==============|___/=/_/_/_/' },
-  { kind: 'plain', text: ' :: Spring Boot ::                (v3.3.x)' },
-  { kind: 'plain', text: '' },
-  {
-    kind: 'log',
-    ts: '09:41:02.114',
-    level: 'INFO',
-    logger: 'PortfolioApplication',
-    msg: 'Starting on JVM 21 with profile "production"',
-  },
-  {
-    kind: 'log',
-    ts: '09:41:02.387',
-    level: 'INFO',
-    logger: 'TomcatWebServer',
-    msg: 'Tomcat started on port 8080 (https)',
-  },
-  {
-    kind: 'log',
-    ts: '09:41:02.401',
-    level: 'WARN',
-    logger: 'HypeFilter',
-    msg: 'Buzzwords disabled. Shipping actual software.',
-  },
-  {
-    kind: 'log',
-    ts: '09:41:02.512',
-    level: 'INFO',
-    logger: 'PortfolioApplication',
-    msg: 'Started PortfolioApplication in 0.912 seconds',
-  },
-]
-
-const LOGGER_PAD = Math.max(...LINES.map((l) => (l.kind === 'log' ? l.logger.length : 0)))
 
 function lineDelay(line: LogLine, isFirst: boolean): number {
   if (isFirst) return 400
@@ -58,7 +13,30 @@ function lineDelay(line: LogLine, isFirst: boolean): number {
   return 170
 }
 
+function heroSub(lang: Lang) {
+  if (lang === 'de') {
+    return (
+      <>
+        Ich bin <b>Ingo Becker</b>, ein Fullstack-Entwickler mit Spezialisierung auf{' '}
+        <b>Spring Boot</b>. Ich entwerfe und liefere JVM-Backends, die bei p99 schnell bleiben,
+        in Produktion beobachtbar und langweilig im Betrieb sind — und baue dann die
+        Oberflächen, die darauf aufsetzen.
+      </>
+    )
+  }
+  return (
+    <>
+      I'm <b>Ingo Becker</b>, a fullstack developer specialized in <b>Spring Boot</b>. I design
+      and ship JVM backends that stay fast at p99, observable in production, and boring to
+      operate — then build the interfaces that sit on top of them.
+    </>
+  )
+}
+
 export default function Hero() {
+  const { lang, t } = useLanguage()
+  const LINES = t.hero.bootLines
+  const LOGGER_PAD = Math.max(...LINES.map((l) => (l.kind === 'log' ? l.logger.length : 0)))
   const [visible, setVisible] = useState(prefersReduced ? LINES.length : 0)
   const [booted, setBooted] = useState(prefersReduced)
   const heroRef = useRef<HTMLDivElement>(null)
@@ -66,21 +44,21 @@ export default function Hero() {
   const finishBoot = useCallback(() => {
     setVisible(LINES.length)
     setBooted(true)
-  }, [])
+  }, [LINES.length])
 
   // Typewriter: reveal one line at a time, then settle into the hero
   useEffect(() => {
     if (booted) return
     if (visible >= LINES.length) {
-      const t = setTimeout(() => setBooted(true), 350)
-      return () => clearTimeout(t)
+      const timer = setTimeout(() => setBooted(true), 350)
+      return () => clearTimeout(timer)
     }
-    const t = setTimeout(
+    const timer = setTimeout(
       () => setVisible((v) => v + 1),
       lineDelay(LINES[visible], visible === 0),
     )
-    return () => clearTimeout(t)
-  }, [visible, booted])
+    return () => clearTimeout(timer)
+  }, [visible, booted, LINES])
 
   // Enter skips the boot sequence
   useEffect(() => {
@@ -136,31 +114,27 @@ export default function Hero() {
     <section className="hero" id="top" style={{ borderTop: 'none' }}>
       {!booted && (
         <button className="skip-boot" type="button" onClick={finishBoot}>
-          skip boot ↵
+          {t.hero.skipBoot}
         </button>
       )}
       <div className="wrap">
         <pre className="bootlog" aria-label="Spring Boot startup log (decorative)">
-          {LINES.map(renderLine)}
+          {LINES.map((line, i) => renderLine(line, i))}
         </pre>
         <div className={`hero-main${booted ? ' ready' : ''}`} ref={heroRef}>
-          <p className="eyebrow">application running · port 8080 · köln, de</p>
+          <p className="eyebrow">{t.hero.eyebrow}</p>
           <h1>
-            Backends that don't&nbsp;blink.
+            {t.hero.h1Line1}
             <br />
-            <span className="dim">Frontends that don't&nbsp;fight&nbsp;you.</span>
+            <span className="dim">{t.hero.h1Line2}</span>
           </h1>
-          <p className="hero-sub">
-            I'm <b>Lukas Brandt</b>, a fullstack developer specialized in <b>Spring Boot</b>. I
-            design and ship JVM backends that stay fast at p99, observable in production, and
-            boring to operate — then build the interfaces that sit on top of them.
-          </p>
+          <p className="hero-sub">{heroSub(lang)}</p>
           <div className="hero-cta">
             <a className="btn btn-primary" href="#contact">
-              POST /contact
+              {t.hero.ctaContact}
             </a>
             <a className="btn btn-ghost" href="#work">
-              GET /work
+              {t.hero.ctaWork}
             </a>
           </div>
         </div>

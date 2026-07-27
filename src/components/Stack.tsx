@@ -1,13 +1,13 @@
+import { useLanguage } from '../i18n/LanguageContext'
+
 export default function Stack() {
+  const { t } = useLanguage()
   return (
     <section id="stack">
       <div className="wrap">
-        <p className="sec-label info">ConfigLoader : profile 'production' active</p>
-        <h2 className="rv">Configuration over guesswork.</h2>
-        <p className="sec-intro rv">
-          Ten years on the JVM, the last seven of them deep in the Spring ecosystem. The
-          frontend column is real, not decorative — I ship the whole vertical.
-        </p>
+        <p className="sec-label info">{t.stack.secLabel}</p>
+        <h2 className="rv">{t.stack.h2}</h2>
+        <p className="sec-intro rv">{t.stack.intro}</p>
 
         <div className="yml rv">
           <div className="yml-bar" aria-hidden="true">
@@ -26,9 +26,9 @@ export default function Stack() {
               {'  '}<span className="k">frontend</span>:  [<span className="s">typescript</span>, <span className="s">react</span>, <span className="s">thymeleaf</span>, <span className="s">htmx</span>]{'\n'}
               {'  '}<span className="k">testing</span>:   [<span className="s">junit-5</span>, <span className="s">testcontainers</span>, <span className="s">gatling</span>, <span className="s">archunit</span>]{'\n'}
               {'  '}<span className="k">principles</span>:{'\n'}
-              {'    '}<span className="k">contracts-first</span>: <span className="v">true</span>     <span className="c"># the API spec is the meeting</span>{'\n'}
-              {'    '}<span className="k">observability</span>:   <span className="v">always</span>   <span className="c"># if it isn't measured, it isn't done</span>{'\n'}
-              {'    '}<span className="k">cleverness</span>:      <span className="v">budgeted</span> <span className="c"># boring code, interesting systems</span>
+              {'    '}<span className="k">contracts-first</span>: <span className="v">true</span>     <span className="c">{t.stack.comments.contracts}</span>{'\n'}
+              {'    '}<span className="k">observability</span>:   <span className="v">always</span>   <span className="c">{t.stack.comments.observability}</span>{'\n'}
+              {'    '}<span className="k">cleverness</span>:      <span className="v">budgeted</span> <span className="c">{t.stack.comments.cleverness}</span>
             </code>
           </pre>
         </div>

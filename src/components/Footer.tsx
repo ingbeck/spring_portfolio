@@ -1,10 +1,13 @@
+import { useLanguage } from '../i18n/LanguageContext'
+
 export default function Footer() {
+  const { t } = useLanguage()
   return (
     <footer>
       <div className="wrap">
-        <span>© {new Date().getFullYear()} Lukas Brandt — built by hand, no template harmed</span>
+        <span>{t.footer.copyright(new Date().getFullYear())}</span>
         <span>
-          INFO --- Application shutdown hooks registered. <a href="#top">scroll to top ↑</a>
+          {t.footer.shutdown} <a href="#top">{t.footer.scrollTop}</a>
         </span>
       </div>
     </footer>

@@ -1,4 +1,4 @@
-# Lukas Brandt — Fullstack Developer · Spring Boot Specialist
+# Ingo Becker — Fullstack Developer · Spring Boot Specialist
 
 Landing page draft with a "Spring Boot in production" theme: the hero boots
 like a Spring application (animated startup log), sections are framed as log
